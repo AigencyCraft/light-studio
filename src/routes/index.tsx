@@ -15,6 +15,13 @@ import { Footer } from "@/components/light-studio/footer";
 import { WhatsAppButton } from "@/components/light-studio/whatsapp-button";
 import { HERO_IMAGE } from "@/lib/light-studio-data";
 
+// Link-preview image. Crawlers need an absolute URL, so when the build knows where the site
+// lives (VITE_SITE_URL, set by `npm run deploy:pages`) we use the share frame from the hero
+// film in public/og-image.jpg; otherwise fall back to the hosted hero still.
+// Bump the ?v= when og-image.jpg changes so WhatsApp/Facebook fetch it again.
+const SITE_URL: string | undefined = import.meta.env["VITE_SITE_URL"];
+const SHARE_IMAGE = SITE_URL ? `${SITE_URL.replace(/\/?$/, "/")}og-image.jpg?v=1` : HERO_IMAGE;
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -34,9 +41,16 @@ export const Route = createFileRoute("/")({
           "Discover luxury chandeliers, pendant lights and decorative lighting at Light Studio Raipur. Explore our collections and visit our showroom.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: HERO_IMAGE },
+      ...(SITE_URL ? [{ property: "og:url", content: SITE_URL }] : []),
+      { property: "og:image", content: SHARE_IMAGE },
+      ...(SITE_URL
+        ? [
+            { property: "og:image:width", content: "1200" },
+            { property: "og:image:height", content: "630" },
+          ]
+        : []),
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: HERO_IMAGE },
+      { name: "twitter:image", content: SHARE_IMAGE },
     ],
   }),
   component: Index,
