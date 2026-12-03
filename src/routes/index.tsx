@@ -20,7 +20,7 @@ import { HERO_IMAGE } from "@/lib/light-studio-data";
 // film in public/og-image.jpg; otherwise fall back to the hosted hero still.
 // Bump the ?v= when og-image.jpg changes so WhatsApp/Facebook fetch it again.
 const SITE_URL: string | undefined = import.meta.env["VITE_SITE_URL"];
-const SHARE_IMAGE = SITE_URL ? `${SITE_URL.replace(/\/?$/, "/")}og-image.jpg?v=1` : HERO_IMAGE;
+const SHARE_IMAGE = SITE_URL ? `${SITE_URL.replace(/\/?$/, "/")}og-image.jpg?v=2` : HERO_IMAGE;
 
 export const Route = createFileRoute("/")({
   head: () => ({
