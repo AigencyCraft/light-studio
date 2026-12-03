@@ -16,7 +16,7 @@ import { ArrowRight, Sparkles } from "lucide-react";
  */
 
 // Bump FILM_VERSION whenever the clip files are replaced so browsers don't serve a cached copy.
-const FILM_VERSION = "2";
+const FILM_VERSION = "3";
 // BASE_URL is "/" normally and "/<repo>/" on GitHub Pages
 const BASE = import.meta.env.BASE_URL;
 const VIDEO_DESKTOP = `${BASE}video/hero-desktop.mp4?v=${FILM_VERSION}`;
