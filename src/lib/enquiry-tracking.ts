@@ -1,5 +1,6 @@
 // Form tracking helper for Light Studio Raipur enquiry form.
-// Fires a CRM tracking event on submit. Fire-and-forget — never blocks UX.
+// Sends the enquiry to the CRM on submit. Rejects if the CRM doesn't accept it, so the form
+// can tell the visitor instead of silently losing the enquiry.
 
 type StandardTrackingFieldKey = string;
 type RegisteredCustomFieldId = string;
@@ -7,12 +8,14 @@ type TrackingCustomField = { value?: unknown; label: string };
 type TrackingFileField = { file?: File; label: string };
 type TrackingImageDataField = { dataUrl?: string; label: string };
 
-const TRACKING_ID = "tk_e181e933555b427b962c30669336b42f";
-const LOCATION_ID = "hAUfEqsLYHU6jmWfZ9GU";
+// HighLevel sub-account: "Light Studio" (Settings → External Tracking). All IDs belong to it.
+const TRACKING_ID = "tk_e630c39660924c95a9aa961ea250c8f5";
+const LOCATION_ID = "brAZMzHZ9nS0RXR9qpKO";
 const PROJECT_ID = "1794646108292318410";
-const PRODUCT_INTEREST_FIELD_ID = "JLmIxXMORmvdJDru3OCj";
+const PRODUCT_INTEREST_FIELD_ID = "6jql1pRkZdgckAQ08ZR7";
+const MESSAGE_FIELD_ID = "vygH2iP29PlzCMAbUlDb";
 
-const postTrackingEvent = (
+const postTrackingEvent = async (
   trackingPayload: Record<string, unknown> & {
     formData: Record<StandardTrackingFieldKey, unknown>;
     formLabels: Record<StandardTrackingFieldKey, string>;
@@ -68,13 +71,14 @@ const postTrackingEvent = (
 
   body.append("event", JSON.stringify(eventPayload));
 
-  fetch("https://backend.leadconnectorhq.com/external-tracking/events", {
+  const response = await fetch("https://backend.leadconnectorhq.com/external-tracking/events", {
     method: "POST",
     headers: {
       version: "2021-07-28",
     },
     body,
-  }).catch(() => {});
+  });
+  if (!response.ok) throw new Error(`Enquiry was not accepted (${response.status})`);
 };
 
 const getTrackingSessionId = () => {
@@ -90,11 +94,12 @@ const getTrackingSessionId = () => {
 export type EnquiryData = {
   name: string;
   phone: string;
+  email: string;
   productInterest: string;
   message?: string;
 };
 
-export function trackEnquiry(data: EnquiryData) {
+export async function trackEnquiry(data: EnquiryData) {
   const trackingPayload = {
     type: "external_form_submission",
     timestamp: Date.now(),
@@ -102,12 +107,13 @@ export function trackEnquiry(data: EnquiryData) {
     formData: {
       first_name: data.name,
       phone: data.phone,
-      calendar_notes: data.message ?? "",
+      // HighLevel needs an email to create or match a contact.
+      email: data.email,
     },
     formLabels: {
       first_name: "Name",
       phone: "Phone",
-      calendar_notes: "Message",
+      email: "Email",
     },
     url: window.location.href,
     title: document.title,
@@ -125,12 +131,14 @@ export function trackEnquiry(data: EnquiryData) {
     },
   };
 
-  postTrackingEvent(trackingPayload, {
+  await postTrackingEvent(trackingPayload, {
     customFields: {
       [PRODUCT_INTEREST_FIELD_ID]: {
         value: data.productInterest,
         label: "Product Interest",
       },
+      // Left out when empty, so a repeat enquiry does not blank an earlier message.
+      [MESSAGE_FIELD_ID]: { value: data.message, label: "Message" },
     },
   });
 }

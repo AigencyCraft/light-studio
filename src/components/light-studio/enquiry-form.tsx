@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Send, CheckCircle2, Loader2 } from "lucide-react";
 import { trackEnquiry } from "@/lib/enquiry-tracking";
-import { ENQUIRE_EVENT, type EnquireDetail } from "@/lib/light-studio-data";
+import { BRAND, ENQUIRE_EVENT, type EnquireDetail } from "@/lib/light-studio-data";
 
 const PRODUCT_OPTIONS = [
   "Art Glass Installations",
@@ -21,15 +21,17 @@ const DEFAULT_INTEREST = PRODUCT_OPTIONS[0] ?? "Chandeliers";
 type FormErrors = {
   name?: string;
   phone?: string;
+  email?: string;
 };
 
-type Status = "idle" | "submitting" | "success";
+type Status = "idle" | "submitting" | "success" | "error";
 
 export function EnquiryForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [form, setForm] = useState({
     name: "",
     phone: "",
+    email: "",
     productInterest: DEFAULT_INTEREST,
     message: "",
   });
@@ -62,6 +64,11 @@ export function EnquiryForm() {
     } else if (!/^[+\d][\d\s-]{7,}$/.test(form.phone.trim())) {
       e.phone = "Please enter a valid phone number.";
     }
+    if (!form.email.trim()) {
+      e.email = "Please enter your email.";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      e.email = "Please enter a valid email.";
+    }
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -72,18 +79,17 @@ export function EnquiryForm() {
     setStatus("submitting");
     try {
       const trimmedMessage = form.message.trim();
-      trackEnquiry({
+      await trackEnquiry({
         name: form.name.trim(),
         phone: form.phone.trim(),
+        email: form.email.trim(),
         productInterest: form.productInterest,
         ...(trimmedMessage ? { message: trimmedMessage } : {}),
       });
-      // Brief delay for UX feedback
-      await new Promise((r) => setTimeout(r, 600));
       setStatus("success");
-      setForm({ name: "", phone: "", productInterest: DEFAULT_INTEREST, message: "" });
+      setForm({ name: "", phone: "", email: "", productInterest: DEFAULT_INTEREST, message: "" });
     } catch {
-      setStatus("success");
+      setStatus("error");
     }
   };
 
@@ -108,6 +114,7 @@ export function EnquiryForm() {
   return (
     <form
       onSubmit={onSubmit}
+      noValidate
       className="rounded-3xl border border-border bg-background/60 p-7 sm:p-9"
     >
       <div className="grid gap-5">
@@ -145,6 +152,25 @@ export function EnquiryForm() {
             className="w-full rounded-xl border border-input bg-ink/40 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
           />
           {errors.phone && <p className="mt-1.5 text-xs text-destructive">{errors.phone}</p>}
+        </div>
+
+        <div>
+          <label
+            htmlFor="ls-email"
+            className="mb-2 block text-xs font-semibold uppercase tracking-widest text-muted-foreground"
+          >
+            Email
+          </label>
+          <input
+            id="ls-email"
+            type="email"
+            autoComplete="email"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            placeholder="you@example.com"
+            className="w-full rounded-xl border border-input bg-ink/40 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+          />
+          {errors.email && <p className="mt-1.5 text-xs text-destructive">{errors.email}</p>}
         </div>
 
         <div>
@@ -202,6 +228,15 @@ export function EnquiryForm() {
             </>
           )}
         </button>
+        {status === "error" && (
+          <p role="alert" className="text-center text-sm text-destructive">
+            Sorry, your enquiry couldn't be sent. Please try again, or call or WhatsApp us on{" "}
+            <a href={BRAND.phoneHref} className="font-semibold underline">
+              {BRAND.phone}
+            </a>
+            .
+          </p>
+        )}
         <p className="text-center text-xs text-muted-foreground">
           We'll get back to you within one business day.
         </p>

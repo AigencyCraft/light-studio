@@ -17,7 +17,7 @@ export function ShowroomVisit() {
           <div className="overflow-hidden rounded-3xl border border-border">
             <iframe
               title="Light Studio Raipur location map"
-              src="https://www.google.com/maps?q=Civil+Lines+Raipur+Chhattisgarh&output=embed"
+              src="https://www.google.com/maps?cid=16090797420157422862&output=embed"
               className="h-full min-h-[320px] w-full"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"

@@ -3,16 +3,13 @@
 export const BRAND = {
   name: "Light Studio",
   city: "Raipur",
-  phone: "+91 98765 43210",
-  phoneHref: "tel:+919876543210",
-  whatsapp: "919876543210",
-  email: "hello@lightstudioraipur.in",
-  address: "Civil Lines, Raipur, Chhattisgarh 492001",
-  hours: [
-    { day: "Mon – Fri", time: "10:00 AM – 8:00 PM" },
-    { day: "Saturday", time: "10:00 AM – 9:00 PM" },
-    { day: "Sunday", time: "11:00 AM – 7:00 PM" },
-  ],
+  phone: "+91 83589 06600",
+  phoneHref: "tel:+918358906600",
+  whatsapp: "918358906600",
+  email: "lightstudio926@gmail.com",
+  address:
+    "Taps N Tile, Ring Road No. 1, Marble Market, Pachpedi Naka, Raipur, Chhattisgarh 492001",
+  hours: [{ day: "Monday – Sunday", time: "12:00 PM – 8:00 PM" }],
 };
 
 export const HERO_IMAGE =
@@ -72,7 +69,7 @@ export const TESTIMONIALS = [
 export const FAQS = [
   {
     q: "Can I visit the showroom to see the lights in person?",
-    a: "Absolutely. Our Raipur showroom is open six days a week. We encourage you to visit and experience the lighting in a real-room setting before you decide.",
+    a: "Absolutely. Our Raipur showroom is open every day from 12 PM to 8 PM. We encourage you to visit and experience the lighting in a real-room setting before you decide.",
   },
   {
     q: "Do you offer lighting for the entire home?",
