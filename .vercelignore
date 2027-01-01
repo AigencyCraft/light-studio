@@ -1,0 +1,12 @@
+node_modules
+dist
+.output
+.nitro
+.tanstack
+.claude
+.vibe
+.vercel
+*.log
+*.local
+.env*
+package-lock.json

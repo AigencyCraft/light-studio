@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "bun install --frozen-lockfile",
+  "buildCommand": "PAGES_BASE=/ VITE_SITE_URL=https://$VERCEL_PROJECT_PRODUCTION_URL/ bunx vite build",
+  "outputDirectory": "dist/client"
+}
